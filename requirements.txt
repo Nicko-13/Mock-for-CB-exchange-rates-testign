@@ -2,3 +2,9 @@ fastapi[all]
 requests
 pre-commit
 pytest
+psycopg2-binary
+alembic
+asyncpg
+sqlalchemy
+pydantic-settings
+greenlet

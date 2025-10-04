@@ -1,29 +1,26 @@
+from datetime import date
+
 from fastapi import FastAPI
-from typing import Optional
+
+from src.models import ExchangeRates
+from src import helpers
 
 
 app = FastAPI()
 
 
-def create_exchange_rates():
-    # Получает дату и название XML - файла
-    # Подгружает файл и дату в базу, накладывает блокировку на работу с файлом.
-    # Блокировка либо снимается сама через 2 минут, либо ее можно снять через функцию
-    pass
+@app.post(
+    '/create_exchange_rates', summary='Создание записи в базе данных о курсах валют'
+)
+async def create_exchange_rates(exchange_rates: ExchangeRates):
+    return await helpers.create_exchange_rates(exchange_rates)
 
 
-@app.get("/scripts/XML_daily.asp")
-def get_exchange_rates(date_req: Optional[str] = None):
-    # Получает дату
-    # Находит ХМL файл по дате
-    # Снимает с него блокировку и возвращает пользователю
-    if date_req is not None:
-        return 'here is U XML, bro'
-    return 'so far it\'s fine'
+@app.get('/scripts/XML_daily.asp', summary='Получаем курсы валют на заданную дату')
+async def get_exchange_rates(date_req: date) -> ExchangeRates | dict:
+    return await helpers.get_exchange_rates(date_req)
 
 
-def delete_exchange_rates():
-    # Получает дату
-    # Находит XML файл по дате
-    # Если на файл не наложена блокировка, удаляет его
-    pass
+@app.delete('/delete_exchange_rates', summary='Удаляем курсы валют на заданную дату')
+async def delete_exchange_rates(target_date: date):
+    return await helpers.delete_exchange_rates(target_date)
