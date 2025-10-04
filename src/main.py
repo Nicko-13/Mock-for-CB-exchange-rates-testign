@@ -1,4 +1,8 @@
 from fastapi import FastAPI
+from typing import Optional
+
+
+app = FastAPI()
 
 
 def create_exchange_rates():
@@ -8,11 +12,14 @@ def create_exchange_rates():
     pass
 
 
-def get_exchange_rates():
+@app.get("/scripts/XML_daily.asp")
+def get_exchange_rates(date_req: Optional[str] = None):
     # Получает дату
     # Находит ХМL файл по дате
     # Снимает с него блокировку и возвращает пользователю
-    pass
+    if date_req is not None:
+        return 'here is U XML, bro'
+    return 'so far it\'s fine'
 
 
 def delete_exchange_rates():
