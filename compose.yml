@@ -1,16 +1,16 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:16.10
     container_name: postgres_container
     environment:
       POSTGRES_USER: postgres_user
       POSTGRES_PASSWORD: postgres_password
       POSTGRES_DB: postgres_db
-      PGDATA: /var/lib/postgresql/data/pgdata
+      PGDATA: /var/lib/postgresql/data/postgres_data
     ports:
       - "5433:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data/pgdata
+      - postgres_data:/var/lib/postgresql/data/postgres_data
     deploy:
       resources:
         limits:
@@ -36,7 +36,58 @@ services:
     tty: true
     stdin_open: true
 
+  cb_exchange_rates_mock1:
+    build: .
+    command: bash -c "echo 'python container started'
+                      && python3 db_health_check.py
+                      && echo 'db_health_check completed'
+                      && alembic upgrade head
+                      && echo 'alembic upgrade completed'
+                      && uvicorn src.main:app --reload --host 0.0.0.0 --port 8001
+                      && echo 'servers has been started'
+                      "
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    ports:
+      - "8001:8001"
+
+  cb_exchange_rates_mock2:
+    build: .
+    command: bash -c "echo 'python container started'
+                      && python3 db_health_check.py
+                      && echo 'db_health_check completed'
+                      && alembic upgrade head
+                      && echo 'alembic upgrade completed'
+                      && uvicorn src.main:app --reload --host 0.0.0.0 --port 8002
+                      && echo 'servers has been started'
+                      "
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    ports:
+      - "8002:8002"
+
+  cb_exchange_rates_mock3:
+    build: .
+    command: bash -c "echo 'python container started'
+                      && python3 db_health_check.py
+                      && echo 'db_health_check completed'
+                      && alembic upgrade head
+                      && echo 'alembic upgrade completed'
+                      && uvicorn src.main:app --reload --host 0.0.0.0 --port 8003
+                      && echo 'servers has been started'
+                      "
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    ports:
+      - "8003:8003"
+
 volumes:
-  pgdata:
+  postgres_data:
     external: true
-    name: pgdata
+    name: postgres_data

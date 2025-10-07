@@ -1,6 +1,7 @@
-from datetime import date
+from datetime import date, datetime
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
 from src.models import ExchangeRates
 from src import helpers
@@ -17,7 +18,14 @@ async def create_exchange_rates(exchange_rates: ExchangeRates):
 
 
 @app.get('/scripts/XML_daily.asp', summary='Получаем курсы валют на заданную дату')
-async def get_exchange_rates(date_req: date) -> ExchangeRates | dict:
+async def get_exchange_rates(date_req: date):
+    if date_req >= datetime.now().date():
+        return JSONResponse(
+            status_code=500,
+            content={
+                "message": "Дата курсов валют не может быть равна или больше текущей."
+            },
+        )
     return await helpers.get_exchange_rates(date_req)
 
 

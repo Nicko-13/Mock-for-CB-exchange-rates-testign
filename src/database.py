@@ -1,3 +1,4 @@
+from sqlalchemy import PrimaryKeyConstraint
 from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
@@ -30,7 +31,7 @@ def connection(method):
 
 
 target_date_annotation = Annotated[date, mapped_column(primary_key=True)]
-xml_file_annotation = Annotated[bytes, mapped_column(primary_key=False)]
+xml_file_annotation = Annotated[bytes, mapped_column(nullable=False)]
 
 
 class Base(AsyncAttrs, DeclarativeBase):

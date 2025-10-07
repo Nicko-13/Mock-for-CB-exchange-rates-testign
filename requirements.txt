@@ -8,3 +8,5 @@ asyncpg
 sqlalchemy
 pydantic-settings
 greenlet
+backoff
+allure-pytest
